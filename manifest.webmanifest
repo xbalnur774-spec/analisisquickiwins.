@@ -1,0 +1,25 @@
+{
+  "name": "Analisis Kualitas Laporan Quick Wins",
+  "short_name": "Analisis QW",
+  "description": "Analisis kualitas laporan Quick Wins Polresta Cilacap",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#06152e",
+  "theme_color": "#06152e",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

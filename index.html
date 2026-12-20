@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06152e">
+<meta name="description" content="Analisis Kualitas Laporan Quick Wins Polresta Cilacap">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<title>Analisis Kualitas Laporan Quick Wins</title>
+<style>
+:root{--navy:#06152e;--navy2:#09234a;--blue:#0755a5;--gold:#e7b947;--cyan:#21c8e8;--text:#eaf3ff;--muted:#a9bed8;--line:#1c4a7a;--panel:#0b2448}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#041027,#071b3b 55%,#0b1740);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:18px 16px 16px;text-align:center;background:linear-gradient(115deg,#06152e,#0a3266 55%,#24104e);border-bottom:2px solid var(--gold)}
+header img{width:min(100%,520px);max-height:130px;object-fit:contain}header h1{font-size:clamp(19px,4vw,27px);margin:8px 0 3px;font-weight:850;letter-spacing:.4px}header p{margin:0;color:#d7e7fb;font-size:12px}
+main{max-width:1120px;margin:auto;padding:14px}
+.panel{background:rgba(8,30,62,.94);border:1px solid #1a5a94;border-radius:15px;padding:14px;margin:0 0 13px;box-shadow:0 8px 24px #0005}
+h2{font-size:16px;margin:0 0 10px;color:#ffe4a0}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+button,.file-label{border:1px solid #477eb5;border-radius:10px;padding:12px 10px;font-weight:750;font-size:13px;color:#fff;background:#174d8c;text-align:center;display:block;width:100%;cursor:pointer}
+button.gold{background:linear-gradient(130deg,#ffdf86,#d99c28);color:#102344;border-color:#ffe7a3}
+button:disabled{opacity:.45;cursor:not-allowed}
+input[type=file]{display:none}.filename{font-size:12px;color:#c5d8ee;overflow-wrap:anywhere;margin:10px 2px 0}
+.status{font-size:12px;color:#bad0e9;margin-top:9px;min-height:18px}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.metric{border:1px solid var(--accent);border-radius:11px;padding:12px;background:linear-gradient(145deg,#0b2a55,#081d3c);min-height:82px}
+.metric span{display:block;font-size:10px;color:#dceafa;font-weight:750;letter-spacing:.3px}.metric b{display:block;font-size:25px;margin-top:4px}
+.tabs{display:flex;overflow:auto;gap:7px;padding-bottom:9px}.tab{white-space:nowrap;width:auto;min-width:max-content;padding:10px 13px;background:#102d55}.tab.active{background:var(--gold);color:#102344;border-color:#ffe7a3}
+.tablewrap{overflow:auto;max-height:55vh;border:1px solid #244d78;border-radius:9px}
+table{border-collapse:collapse;width:100%;font-size:11px;min-width:620px;background:#081d3c}th{position:sticky;top:0;background:#0755a5;color:white;text-align:left}th,td{padding:8px;border:1px solid #23476e;vertical-align:top}tr:nth-child(even) td{background:#0d294e}
+.empty{text-align:center;padding:28px;color:#9bb6d4;font-size:13px}
+.note{font-size:11px;color:#9db6d4;line-height:1.5}
+footer{text-align:center;color:#8daaca;font-size:10px;padding:15px}
+@media(min-width:760px){main{padding:22px}.metrics{grid-template-columns:repeat(5,minmax(0,1fr))}.actions{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <img src="icons/icon-512.png" alt="Ikon Analisis Quick Wins">
+  <h1>ANALISIS KUALITAS LAPORAN QUICK WINS</h1>
+  <p>POLRESTA CILACAP · Pemeriksaan Database Excel Lintas QW · Rekap Temuan · Ekspor PDF</p>
+</header>
+<main>
+<section class="panel">
+  <h2>Database Excel</h2>
+  <div class="actions">
+    <label class="file-label gold" for="excelFile">📁 Pilih File Excel</label>
+    <button id="analyzeBtn" disabled>▶ Jalankan Analisis</button>
+    <button id="pdfBtn" disabled>▤ Ekspor PDF</button>
+  </div>
+  <input id="excelFile" type="file" accept=".xlsx,.xlsm,.xls">
+  <div class="filename" id="filename">Belum ada file Excel dipilih.</div>
+  <div class="status" id="status">Pilih database Excel untuk memulai.</div>
+</section>
+<section class="metrics" id="metrics">
+  <div class="metric" style="--accent:#13bdf0"><span>TOTAL LAPORAN</span><b id="mTotal">—</b></div>
+  <div class="metric" style="--accent:#e7b947"><span>DUPLIKASI NARASI</span><b id="mNarr">—</b></div>
+  <div class="metric" style="--accent:#a56bff"><span>DUPLIKASI LINK DRIVE</span><b id="mLink">—</b></div>
+  <div class="metric" style="--accent:#e34b62"><span>LAMPIRAN = 0</span><b id="mZero">—</b></div>
+  <div class="metric" style="--accent:#22d1d8"><span>ANOMALI WAKTU</span><b id="mTime">—</b></div>
+</section>
+<section class="panel" style="margin-top:13px">
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-tab="summary">Ringkasan</button>
+    <button class="tab" data-tab="narrative">Duplikasi Narasi</button>
+    <button class="tab" data-tab="links">Duplikasi Google Drive</button>
+    <button class="tab" data-tab="zero">Lampiran = 0</button>
+    <button class="tab" data-tab="time">Anomali Waktu</button>
+    <button class="tab" data-tab="notes">Catatan</button>
+  </div>
+  <div id="tableArea" class="tablewrap"><div class="empty">Hasil analisis akan ditampilkan di sini.</div></div>
+</section>
+<section class="panel note">
+  <b>Privasi data:</b> file Excel diproses langsung di perangkat Anda dan tidak diunggah ke server. Untuk memuat pustaka pembaca Excel dan PDF, perangkat memerlukan koneksi internet saat aplikasi dibuka.
+</section>
+</main>
+<footer>POLRI · QUICK WINS PBM · POLRESTA CILACAP<br>Made by IMATAMA</footer>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let workbook=null, fileName="", result=null, activeTab="summary";
+const ALIASES={
+ id:["ID laporan","ID laporan utama","ID"],unit:["Satuan","Nama satuan","Polsek"],
+ activity:["Kegiatan","Nama kegiatan"],quick_wins:["Quick Wins","QW"],
+ narrative:["Uraian singkat hasil kegiatan","Narasi kegiatan","Uraian kegiatan","Narasi"],
+ attachment:["Jumlah lampiran","Jumlah attachment","Lampiran"],
+ activity_date:["Tanggal kegiatan","Tanggal pelaksanaan","Tanggal"],
+ start_time:["Jam pelaksanaan kegiatan: Jam mulai","Jam mulai","Waktu mulai kegiatan"],
+ end_time:["Jam pelaksanaan kegiatan: Jam selesai","Jam selesai","Waktu selesai kegiatan"],
+ input_time:["Tanggal lapor (WIB)","Waktu input laporan","Tanggal input","Waktu input"]
+};
+const normHeader=v=>String(v??"").toLowerCase().replace(/[^a-z0-9]/g,"");
+function findCol(headers,aliases){let h=headers.map(normHeader),a=aliases.map(normHeader);for(let x of a){let i=h.indexOf(x);if(i>=0)return i}for(let i=0;i<h.length;i++)if(h[i]&&a.some(x=>x&&(h[i].includes(x)||x.includes(h[i]))))return i;return -1}
+function txt(v){if(v===null||v===undefined)return "";if(v instanceof Date)return v.toISOString();return String(v).trim()}
+function normNarr(v){return String(v||"").toLowerCase().trim().replace(/https?:\/\/\S+/g," ").replace(/[^\p{L}\p{N}_\s]/gu," ").replace(/\s+/g," ").trim()}
+function groupQW(name){let m=String(name).trim().match(/^(QW\s*\d+)\b/i);return m?m[1].replace(/\s+/g,"").toUpperCase():null}
+function googleLinks(values){let out=[];for(let v of values){let raw=String(v??"");let matches=raw.match(/https?:\/\/[^\s<>"']+/gi)||[];for(let u of matches){u=u.replace(/[.,);\\]}]+$/g,"");try{let host=new URL(u).hostname.toLowerCase();if(host==="drive.google.com"||["docs.google.com","sheets.google.com","slides.google.com","sites.google.com","forms.google.com","photos.google.com"].includes(host))out.push(u)}catch{}}}return [...new Set(out)]}
+function canonicalLink(u){try{let p=new URL(u),m=p.pathname.match(/\/(?:file\/d|document\/d|spreadsheets\/d|presentation\/d|forms\/d|folders)\/([^/?#]+)/i);return "google:"+(m?m[1].toLowerCase():(p.searchParams.get("id")||p.hostname+p.pathname.replace(/\/+$/,"")).toLowerCase())}catch{return u}}
+function excelDate(v){if(v===null||v==="")return null;if(v instanceof Date&&!isNaN(v))return new Date(v.getFullYear(),v.getMonth(),v.getDate());if(typeof v==="number"){let d=XLSX.SSF.parse_date_code(v);return d?new Date(d.y,d.m-1,d.d):null}let s=String(v).trim();let m=s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})$/);if(m){let y=+m[3];if(y<100)y+=2000;return new Date(y,+m[2]-1,+m[1])}let d=new Date(s);return isNaN(d)?null:new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+function excelTime(v){if(v===null||v==="")return null;if(v instanceof Date)return v.getHours()*3600+v.getMinutes()*60+v.getSeconds();if(typeof v==="number")return Math.round((v%1)*86400)%86400;let m=String(v).match(/(?:^|\D)(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?/);if(!m)return null;let h=+m[1],mi=+m[2],s=+(m[3]||0);return h<24&&mi<60&&s<60?h*3600+mi*60+s:null}
+function inputDateTime(v){if(v===null||v==="")return null;if(v instanceof Date&&!isNaN(v)){if(v.getHours()+v.getMinutes()+v.getSeconds()===0)return null;return v}if(typeof v==="number"){let d=XLSX.SSF.parse_date_code(v);if(!d||(!d.H&&!d.M&&!d.S))return null;return new Date(d.y,d.m-1,d.d,d.H,d.M,d.S)}let s=String(v).trim();let m=s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})\s+(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?/);if(m){let y=+m[3];if(y<100)y+=2000;return new Date(y,+m[2]-1,+m[1],+m[4],+m[5],+(m[6]||0))}let d=new Date(s);return isNaN(d)||(!d.getHours()&&!d.getMinutes()&&!d.getSeconds())?null:d}
+function canonicalDate(d){return d?new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime():null}
+function dtFrom(date,secs){return date?new Date(date.getFullYear(),date.getMonth(),date.getDate(),0,0,secs):null}
+function analyze(wb){
+ let records=[],skipped=[];
+ for(let sn of wb.SheetNames){let qw=groupQW(sn);if(!qw)continue;let rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null});if(!rows.length){skipped.push([sn,"Sheet kosong"]);continue}
+ let hi=-1,cols={};for(let i=0;i<Math.min(rows.length,25);i++){let h=rows[i]||[];let found={};for(let [k,a] of Object.entries(ALIASES))found[k]=findCol(h,a);if(found.narrative>=0||found.attachment>=0){hi=i;cols=found;break}}
+ if(hi<0){skipped.push([sn,"Tidak ditemukan kolom laporan utama"]);continue}
+ for(let ri=hi+1;ri<rows.length;ri++){let vals=rows[ri]||[];if(!vals.some(v=>v!==null&&String(v).trim()!==""))continue;let get=k=>cols[k]>=0?vals[cols[k]]:null;
+ let id=txt(get("id")),narr=txt(get("narrative")),att=get("attachment"),date=excelDate(get("activity_date")),st=excelTime(get("start_time")),et=excelTime(get("end_time")),input=inputDateTime(get("input_time"));
+ if(![id,narr,att,date,get("input_time")].some(v=>v!==null&&v!==undefined&&String(v).trim()!==""))continue;
+ let start=st!==null?dtFrom(date,st):null,end=et!==null?dtFrom(date,et):null;if(start&&end&&end<start)end.setDate(end.getDate()+1);
+ records.push({qw,sheet:sn,row:ri+1,id,unit:txt(get("unit"))||"Tidak diketahui",activity:txt(get("activity"))||"Tidak dicantumkan",narrative:narr,norm: normNarr(narr),attachment:att,date,start,end,input,links:googleLinks(vals),hasTimeSchema:cols.activity_date>=0&&cols.start_time>=0&&cols.end_time>=0&&cols.input_time>=0});
+ }}
+ let byNarr=new Map();for(let r of records)if(r.norm){if(!byNarr.has(r.norm))byNarr.set(r.norm,[]);byNarr.get(r.norm).push(r)}
+ let narrativePairs=[];for(let group of byNarr.values())for(let i=0;i<group.length;i++)for(let j=i+1;j<group.length;j++)if(group[i].qw!==group[j].qw)narrativePairs.push([group[i],group[j]]);
+ let byLink=new Map();for(let r of records)for(let url of r.links){let key=canonicalLink(url);if(!byLink.has(key))byLink.set(key,[]);byLink.get(key).push([r,url])}
+ let linkPairs=[];for(let group of byLink.values()){let dedup=new Map(group.map(([r,u])=>[r.sheet+"|"+r.row,[r,u]]));group=[...dedup.values()];for(let i=0;i<group.length;i++)for(let j=i+1;j<group.length;j++)if(group[i][0].qw!==group[j][0].qw)linkPairs.push([group[i],group[j]])}
+ let zero=records.filter(r=>r.attachment!==null&&r.attachment!==""&&Number(String(r.attachment).replace(",","."))===0);
+ let before=[],during=[],atEnd=[],missing=[];
+ for(let r of records){if(!r.hasTimeSchema||!r.date||!r.start||!r.end||!r.input){missing.push(r);continue}
+ let a=r.start.getTime(),e=r.end.getTime(),i=r.input.getTime();if(i<a)before.push(r);else if(i<e)during.push(r);else if(i===e)atEnd.push(r)}
+ let bad=new Set();for(let [a,b] of narrativePairs){bad.add(a.sheet+"|"+a.row);bad.add(b.sheet+"|"+b.row)}for(let [[a],[b]] of linkPairs){bad.add(a.sheet+"|"+a.row);bad.add(b.sheet+"|"+b.row)}for(let r of [...zero,...before,...during,...atEnd])bad.add(r.sheet+"|"+r.row);
+ return {records,skipped,narrativePairs,linkPairs,zero,before,during,atEnd,missing,bad};
+}
+function renderTable(headers,rows){if(!rows.length)return '<div class="empty">Tidak ada temuan pada kategori ini.</div>';return '<table><thead><tr>'+headers.map(x=>`<th>${esc(x)}</th>`).join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>`<td>${esc(x??"")}</td>`).join('')+'</tr>').join('')+'</tbody></table>'}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function fmtDate(d){return d?d.toLocaleString("id-ID",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"-"}
+function detail(r){return `${r.unit} · ${r.sheet} · baris ${r.row} · ID ${r.id||"-"}`}
+function tabRows(key){
+ let r=result;if(!r)return [];
+ if(key==="summary"){let bad=r.bad.size;return [["Total laporan",r.records.length,"Seluruh baris laporan yang terbaca dari sheet QW."],["Duplikasi narasi lintas QW",r.narrativePairs.length,"Pasangan narasi identik setelah normalisasi."],["Duplikasi tautan Google Drive lintas QW",r.linkPairs.length,"Pasangan tautan dengan identitas file/folder sama."],["Jumlah lampiran = 0",r.zero.length,"Sel bernilai angka nol; sel kosong tidak dihitung sebagai nol."],["Input sebelum kegiatan dimulai",r.before.length,"Waktu input lebih awal daripada jam mulai kegiatan."],["Input saat kegiatan berlangsung",r.during.length,"Waktu input berada di antara jam mulai dan selesai."],["Input tepat pada jam selesai",r.atEnd.length,"Perlu verifikasi; dihitung sebagai temuan waktu."],["Data waktu belum lengkap/tidak tersedia",r.missing.length,"Data waktu yang belum dapat diuji."],["Laporan tidak berkualitas (unik)",bad,"Setiap laporan dengan temuan dihitung satu kali."]]}
+ if(key==="narrative")return r.narrativePairs.map(([a,b])=>[a.qw,detail(a),b.qw,detail(b),a.narrative.slice(0,260)]);
+ if(key==="links")return r.linkPairs.map(([[a,u],[b,v]])=>[a.qw,detail(a),b.qw,detail(b),u]);
+ if(key==="zero")return r.zero.map(a=>[a.qw,a.sheet,a.row,a.unit,a.id,a.attachment]);
+ if(key==="time")return [...r.before.map(a=>["Sebelum mulai",a]),...r.during.map(a=>["Saat kegiatan",a]),...r.atEnd.map(a=>["Tepat jam selesai",a])].map(([s,a])=>[s,a.qw,a.unit,a.activity,a.sheet,a.row,a.start?.toLocaleTimeString("id-ID"),a.end?.toLocaleTimeString("id-ID"),fmtDate(a.input)]);
+ if(key==="notes")return [["Sheet dibaca",r.records.length?new Set(r.records.map(x=>x.sheet)).size:0],["Sheet dilewati",r.skipped.length],...r.skipped.map(x=>["Dilewati: "+x[0],x[1]])];
+ return [];
+}
+const TABHEAD={summary:["Indikator","Jumlah","Keterangan"],narrative:["QW A","Sumber A","QW B","Sumber B","Narasi"],links:["QW A","Sumber A","QW B","Sumber B","Tautan Google"],zero:["QW","Sheet","Baris Excel","Satuan","ID Laporan","Nilai Lampiran"],time:["Kategori","QW","Satuan","Kegiatan","Sheet","Baris","Jam Mulai","Jam Selesai","Waktu Input"],notes:["Keterangan","Jumlah/Detail"]};
+function draw(){let rows=tabRows(activeTab);$("tableArea").innerHTML=renderTable(TABHEAD[activeTab],rows)}
+$("tabs").addEventListener("click",e=>{let b=e.target.closest("button[data-tab]");if(!b)return;activeTab=b.dataset.tab;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));draw()});
+$("excelFile").addEventListener("change",e=>{let f=e.target.files[0];if(!f)return;fileName=f.name;$("filename").textContent=f.name;$("analyzeBtn").disabled=false;$("status").textContent="File siap diproses. Tekan Jalankan Analisis."});
+$("analyzeBtn").addEventListener("click",async()=>{let f=$("excelFile").files[0];if(!f)return;$("analyzeBtn").disabled=true;$("status").textContent="Membaca dan menganalisis workbook…";try{let buf=await f.arrayBuffer();workbook=XLSX.read(buf,{type:"array",cellDates:true});result=analyze(workbook);$("mTotal").textContent=result.records.length;$("mNarr").textContent=result.narrativePairs.length;$("mLink").textContent=result.linkPairs.length;$("mZero").textContent=result.zero.length;$("mTime").textContent=result.before.length+result.during.length+result.atEnd.length;$("pdfBtn").disabled=false;$("status").textContent=`Analisis selesai: ${result.records.length} laporan dari ${new Set(result.records.map(r=>r.sheet)).size} sheet QW.`;draw()}catch(err){$("status").textContent="Gagal memproses: "+err.message;alert("Gagal membaca Excel: "+err.message)}finally{$("analyzeBtn").disabled=false}});
+$("pdfBtn").addEventListener("click",()=>{if(!result)return;let old=activeTab;let html=`<h1>ANALISIS KUALITAS LAPORAN QUICK WINS</h1><p>POLRESTA CILACAP · ${esc(fileName)}</p><h2>Ringkasan</h2>${renderTable(TABHEAD.summary,tabRows("summary"))}`;for(let k of ["narrative","links","zero","time","notes"]){html+=`<h2>${esc(document.querySelector(`[data-tab="${k}"]`).textContent)}</h2>${renderTable(TABHEAD[k],tabRows(k))}`}let w=window.open("","_blank");if(!w){alert("Izinkan pop-up untuk membuat PDF. Pilih Cetak lalu Simpan sebagai PDF.");return}w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Analisis Kualitas Quick Wins</title><style>body{font:10px Arial;color:#172b45;padding:18px}h1{text-align:center;font-size:18px;color:#193653}h2{font-size:13px;margin-top:22px;color:#193653;page-break-after:avoid}p{text-align:center;color:#667}table{width:100%;border-collapse:collapse;margin:8px 0 16px;page-break-inside:auto}tr{page-break-inside:avoid}th{background:#193653;color:#fff}th,td{border:1px solid #ccd4de;padding:5px;text-align:left;vertical-align:top;font-size:8px}tr:nth-child(even){background:#f3f6f9}@media print{body{padding:8mm}h2{page-break-after:avoid}}</style></head><body>${html}<script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close()});
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body></html>
